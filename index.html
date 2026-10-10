@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Extinguished — Python Developer</title>
+    <meta name="description" content="Python-разработчик: backend, API, автоматизация. Django, FastAPI, PostgreSQL, Docker. Чистый код и продуманная архитектура.">
+    <meta property="og:title" content="Extinguished — Python Developer">
+    <meta property="og:description" content="Backend, API, автоматизация — чистый код, продуманная архитектура и минимум багов.">
+    <meta property="og:type" content="website">
+    <meta name="theme-color" content="#111111" id="metaThemeColor">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧯</text></svg>">
+    <style>
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #ffffff;
+            --fg: #111111;
+            --accent: #111111;
+            --border: #e0e0e0;
+            --muted: #666666;
+            --mono: ui-monospace, 'SF Mono', 'Cascadia Code', 'JetBrains Mono', Menlo, Consolas, monospace;
+        }
+
+        [data-theme="dark"] {
+            --bg: #111111;
+            --fg: #ffffff;
+            --accent: #ffffff;
+            --border: #333333;
+            --muted: #aaaaaa;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            /* proximity вместо mandatory — иначе футер после contact недостижим */
+            scroll-snap-type: y proximity;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        html::-webkit-scrollbar { display: none; }
+
+        body {
+            font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            line-height: 1.6;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        ::selection {
+            background: var(--accent);
+            color: var(--bg);
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--fg);
+            outline-offset: 3px;
+            border-radius: 4px;
+        }
+
+        /* Все вертикальные ритмы — клампами от высоты экрана:
+           на низком мониторе страница сама сжимается, без JS */
+        section {
+            min-height: 100vh;
+            min-height: 100svh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: clamp(64px, 9svh, 104px) 40px;
+            max-width: 900px;
+            margin: 0 auto;
+            scroll-snap-align: start;
+        }
+
+        /* ===== NAV ===== */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 40px;
+            background: var(--bg);
+            background: color-mix(in srgb, var(--bg) 82%, transparent);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        nav .logo {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            text-decoration: none;
+            color: var(--fg);
+        }
+
+        nav .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+        }
+
+        nav .nav-links {
+            display: flex;
+            gap: 32px;
+            list-style: none;
+            align-items: center;
+        }
+
+        nav .nav-links a {
+            position: relative;
+            text-decoration: none;
+            color: var(--muted);
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        nav .nav-links a::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -4px;
+            width: 100%;
+            height: 1.5px;
+            background: var(--fg);
+            transform: scaleX(0);
+            transform-origin: right;
+            transition: transform 0.25s ease;
+        }
+
+        nav .nav-links a:hover,
+        nav .nav-links a.active {
+            color: var(--fg);
+        }
+
+        nav .nav-links a:hover::after,
+        nav .nav-links a.active::after {
+            transform: scaleX(1);
+            transform-origin: left;
+        }
+
+        .theme-toggle {
+            width: 48px;
+            height: 26px;
+            border-radius: 13px;
+            background: var(--accent);
+            border: none;
+            cursor: pointer;
+            position: relative;
+            transition: background 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .theme-toggle::after {
+            content: '';
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--bg);
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            transition: transform 0.3s ease;
+        }
+
+        [data-theme="dark"] .theme-toggle::after {
+            transform: translateX(22px);
+        }
+
+        /* тумблер темы: невидимая зона тапа 66×44, визуально без изменений */
+        .theme-toggle::before {
+            content: '';
+            position: absolute;
+            inset: -9px;
+        }
+
+        /* ===== SECTION LABELS ===== */
+        .section-label {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-family: var(--mono);
+            font-size: 11.5px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--muted);
+            margin-bottom: clamp(16px, 3.5svh, 28px);
+        }
+
+        .section-label .num {
+            color: var(--fg);
+            opacity: 0.5;
+        }
+
+        .section-label::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .section-intro {
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.55;
+            max-width: 560px;
+            margin-bottom: clamp(20px, 4.5svh, 44px);
+        }
+
+        /* ===== HERO ===== */
+        .hero {
+            position: relative;
+        }
+
+        .hero-eyebrow {
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--muted);
+            margin-bottom: 24px;
+        }
+
+        .hero h1 {
+            font-size: clamp(48px, 7vw, 80px);
+            font-weight: 800;
+            line-height: 1.05;
+            letter-spacing: -2px;
+            margin-bottom: 32px;
+        }
+
+        .hero h1 span {
+            color: var(--muted);
+        }
+
+        .hero-sub {
+            font-size: 18px;
+            color: var(--muted);
+            max-width: 560px;
+            margin-bottom: 48px;
+        }
+
+        .hero-cta {
+            display: inline-flex;
+            gap: 16px;
+        }
+
+        .scroll-hint {
+            position: absolute;
+            bottom: 28px;
+            left: 50%;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            animation: bounce 2s ease-in-out infinite;
+            user-select: none;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translate(-50%, 0); }
+            50% { transform: translate(-50%, 8px); }
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn {
+            padding: 14px 28px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: var(--bg);
+            border: 2px solid var(--accent);
+        }
+
+        .btn-primary:hover { opacity: 0.85; }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--fg);
+            border: 2px solid var(--border);
+        }
+
+        .btn-outline:hover { border-color: var(--accent); }
+
+        /* ===== ABOUT ===== */
+        .about-lead {
+            font-size: clamp(20px, 2.6vw, 28px);
+            line-height: 1.3;
+            letter-spacing: -0.5px;
+            font-weight: 500;
+            max-width: 640px;
+            margin-bottom: clamp(24px, 5svh, 56px);
+        }
+
+        .about-lead .dim {
+            color: var(--muted);
+        }
+
+        .about-meta {
+            display: grid;
+            grid-template-columns: 1fr 1.15fr;
+            gap: clamp(28px, 5svh, 56px);
+            max-width: 760px;
+            align-items: stretch;
+        }
+
+        /* факты: первый прижат к верху, последний — к низу терминала.
+           Роль страховки: добирает остаток разницы высот в промежутки */
+        .facts {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .fact {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            font-family: var(--mono);
+            font-size: 13.5px;
+            padding: 13px 0;
+        }
+
+        .fact .k {
+            color: var(--muted);
+        }
+
+        .fact .leader {
+            flex: 1;
+            min-width: 24px;
+            border-bottom: 1px dotted var(--muted);
+            opacity: 0.5;
+            transform: translateY(-4px);
+        }
+
+        .fact .v {
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .terminal {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            font-family: var(--mono);
+            font-size: 12.5px;
+            background: color-mix(in srgb, var(--fg) 3%, var(--bg));
+            display: flex;
+            flex-direction: column;
+        }
+
+        .term-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 14px;
+            border-bottom: 1px solid var(--border);
+            color: var(--muted);
+        }
+
+        .term-bar .dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .term-bar .dots i {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--muted);
+            opacity: 0.45;
+        }
+
+        .term-title { font-size: 11.5px; }
+        .term-shell { margin-left: auto; font-size: 10.5px; opacity: 0.6; }
+
+        .term-body {
+            padding: 10px 16px 12px;
+            line-height: 1.55;
+            /* резерв под 7 строк вывода (6 + пустой промпт): терминал не
+               растёт во время печати, высота колонок не дёргается */
+            min-height: 158px;
+            flex: 1;
+        }
+
+        .term-line .prompt { color: var(--muted); }
+        .term-line.out { color: var(--muted); }
+
+        .term-cursor {
+            display: inline-block;
+            width: 7px;
+            height: 13px;
+            margin-left: 3px;
+            background: var(--fg);
+            vertical-align: -2px;
+            animation: blink 1.1s steps(1) infinite;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+
+        /* ===== SKILLS — спецификационная таблица: имя слева, детали справа ===== */
+        .stack {
+            border-top: 1px solid var(--border);
+        }
+
+        .stack-row {
+            display: grid;
+            grid-template-columns: 48px minmax(0, 1fr) minmax(230px, 310px) auto;
+            gap: 4px 24px;
+            align-items: center;
+            padding: clamp(12px, 2svh, 20px) 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .row-num {
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--muted);
+            transition: color 0.25s ease;
+        }
+
+        .stack-name {
+            font-size: clamp(18px, 2.4vw, 24px);
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            line-height: 1.15;
+            transition: transform 0.3s ease;
+        }
+
+        .stack-side {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.45;
+        }
+
+        .row-tags {
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--muted);
+            letter-spacing: 0.3px;
+            margin-top: 3px;
+            transition: color 0.25s ease;
+        }
+
+        .row-tag {
+            font-family: var(--mono);
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--muted);
+            justify-self: end;
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+            transition: color 0.25s ease;
+        }
+
+        .stack-row:hover .stack-name { transform: translateX(10px); }
+        .stack-row:hover .row-num,
+        .stack-row:hover .row-tag,
+        .stack-row:hover .row-tags { color: var(--fg); }
+
+        .stack-foot {
+            margin-top: clamp(14px, 2.5svh, 24px);
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        /* ===== SERVICES — та же спецификационная сетка, что и навыки ===== */
+        .services {
+            border-top: 1px solid var(--border);
+        }
+
+        .service {
+            display: grid;
+            grid-template-columns: 48px minmax(0, 1fr) minmax(230px, 310px) auto;
+            gap: 4px 24px;
+            align-items: center;
+            /* вертикальные ритмы — один в один как у .stack-row */
+            padding: clamp(12px, 2svh, 20px) 0;
+            border-bottom: 1px solid var(--border);
+            text-decoration: none;
+            color: var(--fg);
+            /* заливка при ховере выходит за текст на 20px в стороны через
+               боковые тени: сетка и границы остаются выровнены со списком
+               навыков, а инверсия получает воздух по краям */
+            box-shadow: 20px 0 0 transparent, -20px 0 0 transparent;
+            transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .service .row-num,
+        .service .service-side {
+            opacity: 0.55; /* на наследованном цвете — читается и в инверсии */
+        }
+
+        .service-name {
+            /* типографика — один в один как .stack-name */
+            font-size: clamp(18px, 2.4vw, 24px);
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            line-height: 1.15;
+        }
+
+        .service-side {
+            font-size: 13px;
+            line-height: 1.45;
+        }
+
+        .service-arrow {
+            font-family: var(--mono);
+            font-size: 16px;
+            justify-self: end;
+            opacity: 0;
+            transform: translateX(-6px);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .service:hover,
+        .service:focus-visible {
+            background: var(--fg);
+            color: var(--bg);
+            box-shadow: 20px 0 0 var(--fg), -20px 0 0 var(--fg);
+        }
+
+        .service:hover .service-arrow,
+        .service:focus-visible .service-arrow {
+            opacity: 1;
+            transform: none;
+        }
+
+        /* процесс — тонкая полоса после списка, а не отдельная секция */
+        .process {
+            margin-top: clamp(24px, 5svh, 48px);
+        }
+
+        .process-title {
+            font-family: var(--mono);
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--muted);
+            margin-bottom: 12px;
+        }
+
+        .process ol {
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .process li {
+            padding-left: 20px;
+            border-left: 1px solid var(--border);
+        }
+
+        .process li:first-child {
+            border-left: none;
+            padding-left: 0;
+        }
+
+        .p-num {
+            display: block;
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .p-name {
+            display: block;
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .p-desc {
+            display: block;
+            font-size: 12.5px;
+            color: var(--muted);
+            line-height: 1.45;
+        }
+
+        .pricing {
+            margin-top: clamp(16px, 3svh, 28px);
+            color: var(--muted);
+            font-size: 13.5px;
+            max-width: 520px;
+        }
+
+        /* ===== CONTACT ===== */
+        .contact-inner h2 {
+            font-size: clamp(40px, 6vw, 64px);
+            font-weight: 800;
+            letter-spacing: -2px;
+            line-height: 1.05;
+            margin-bottom: 20px;
+        }
+
+        .contact-inner > p {
+            color: var(--muted);
+            font-size: 17px;
+            max-width: 480px;
+        }
+
+        .big-link {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 14px;
+            margin-top: clamp(28px, 6svh, 48px);
+            font-size: clamp(28px, 5vw, 48px);
+            font-weight: 700;
+            letter-spacing: -1px;
+            text-decoration: none;
+            color: var(--fg);
+            position: relative;
+        }
+
+        .big-link::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -6px;
+            height: 2px;
+            width: 100%;
+            background: var(--fg);
+            transform: scaleX(0.35);
+            transform-origin: left;
+            transition: transform 0.35s ease;
+        }
+
+        .big-link:hover::after { transform: scaleX(1); }
+
+        .big-link .arrow {
+            font-family: var(--mono);
+            font-weight: 400;
+            font-size: 0.7em;
+            transition: transform 0.3s ease;
+        }
+
+        .big-link:hover .arrow { transform: translate(6px, -6px); }
+
+        .contact-note {
+            margin-top: 32px;
+            font-family: var(--mono);
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 28px 40px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        footer .clock {
+            font-family: var(--mono);
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* ===== SCROLL REVEAL (активны только при включённом JS) ===== */
+        .js .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .js .reveal.visible {
+            opacity: 1;
+            transform: none;
+        }
+
+        /* --d — задержка каскада; нули у background/color/box-shadow,
+           чтобы ховер строки услуги срабатывал сразу, а не после каскада */
+        .js .stagger > * {
+            opacity: 0;
+            transform: translateY(20px);
+            transition:
+                opacity 0.5s ease var(--d, 0s),
+                transform 0.5s ease var(--d, 0s),
+                background 0.2s ease,
+                color 0.2s ease,
+                box-shadow 0.2s ease;
+        }
+
+        .js .stagger.visible > * {
+            opacity: 1;
+            transform: none;
+        }
+
+        .js .stagger > *:nth-child(2) { --d: 0.07s; }
+        .js .stagger > *:nth-child(3) { --d: 0.14s; }
+        .js .stagger > *:nth-child(4) { --d: 0.21s; }
+        .js .stagger > *:nth-child(5) { --d: 0.28s; }
+        .js .stagger > *:nth-child(6) { --d: 0.35s; }
+
+        /* ===== ANIMATIONS ===== */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-in {
+            animation: fadeUp 0.6s ease forwards;
+        }
+
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+
+        /* ===== REDUCED MOTION ===== */
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .animate-in, .scroll-hint, .term-cursor { animation: none; }
+            .scroll-hint { display: none; }
+            .js .reveal, .js .stagger > * {
+                opacity: 1;
+                transform: none;
+                transition: none;
+            }
+        }
+
+        /* ===== TOUCH POLISH ===== */
+
+        /* тап по строке услуги не должен «заливать» её навсегда (iOS sticky hover) */
+        @media (hover: none) {
+            .service:hover {
+                background: transparent;
+                color: var(--fg);
+                box-shadow: 20px 0 0 transparent, -20px 0 0 transparent;
+            }
+            .service:hover .service-arrow { opacity: 0; transform: translateX(-6px); }
+            .stack-row:hover .stack-name { transform: none; }
+            .stack-row:hover .row-num,
+            .stack-row:hover .row-tag,
+            .stack-row:hover .row-tags { color: var(--muted); }
+        }
+
+        /* заголовок hero: «который работает.» помещается одной строкой до 360px */
+        @media (max-width: 480px) {
+            .hero h1 { font-size: 36px; letter-spacing: -1.2px; }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            nav { padding: 14px 24px; }
+            nav .nav-links { display: none; }
+
+            section { padding-left: 24px; padding-right: 24px; }
+
+            .hero-cta { flex-direction: column; }
+
+            .about-meta { grid-template-columns: 1fr; gap: 40px; }
+
+            /* навыки: имя + стаж в одну строку, детали под ними */
+            .stack-row {
+                grid-template-columns: 24px 1fr auto;
+                gap: 3px 12px;
+                align-items: start;
+            }
+            .stack-side { grid-column: 2; grid-row: 2; }
+            .row-tag { grid-column: 3; grid-row: 1; align-self: start; }
+
+            /* услуги: та же мобильная раскладка, что у навыков */
+            .service {
+                grid-template-columns: 24px 1fr auto;
+                gap: 3px 12px;
+                align-items: start;
+            }
+            .service-side { grid-column: 2; grid-row: 2; }
+            .service-arrow { grid-column: 3; grid-row: 1; align-self: start; font-size: 14px; }
+
+            .process { margin-top: 36px; }
+            .process ol { grid-template-columns: 1fr; }
+            .process li {
+                border-left: none;
+                padding-left: 0;
+                padding-top: 16px;
+                border-top: 1px solid var(--border);
+            }
+            .process li:first-child {
+                border-top: none;
+                padding-top: 0;
+            }
+
+            footer { padding: 24px; }
+        }
+
+        @media (max-width: 420px) {
+            .service-arrow { display: none; }
+            .service { grid-template-columns: 24px 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAV -->
+    <nav>
+        <a href="#home" class="logo">Extinguished</a>
+        <div class="nav-right">
+            <ul class="nav-links">
+                <li><a href="#about">Обо мне</a></li>
+                <li><a href="#skills">Навыки</a></li>
+                <li><a href="#services">Услуги</a></li>
+                <li><a href="#contact">Контакт</a></li>
+            </ul>
+            <button class="theme-toggle" id="themeToggle" aria-label="Переключить тему"></button>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero" id="home">
+        <div class="hero-eyebrow animate-in">Python Developer</div>
+        <h1 class="animate-in delay-1">Пишу код,<br><span>который работает.</span></h1>
+        <p class="hero-sub animate-in delay-2">Backend, API, автоматизация — чистый код, продуманная архитектура и минимум багов. Делаю сложное простым.</p>
+        <div class="hero-cta animate-in delay-3">
+            <a href="#services" class="btn btn-primary">Услуги</a>
+            <a href="#contact" class="btn btn-outline">Связаться</a>
+        </div>
+        <div class="scroll-hint" aria-hidden="true">Scroll</div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about">
+        <div class="section-label reveal"><span class="num">01</span>обо мне</div>
+        <p class="about-lead reveal">Пятый год пишу на Python. Начинал с парсеров и ботов для себя — <span class="dim">дошёл до бэкенда, который держит миллион запросов в день и не падает по пятницам.</span></p>
+        <div class="about-meta stagger">
+            <div class="facts">
+                <div class="fact">
+                    <span class="k">лет в деле</span>
+                    <span class="leader"></span>
+                    <span class="v" data-count="5">5</span>
+                </div>
+                <div class="fact">
+                    <span class="k">проектов</span>
+                    <span class="leader"></span>
+                    <span class="v" data-count="30" data-suffix="+">30+</span>
+                </div>
+                <div class="fact">
+                    <span class="k">запросов в день</span>
+                    <span class="leader"></span>
+                    <span class="v" data-count="1000000" data-suffix="+">1M+</span>
+                </div>
+                <div class="fact">
+                    <span class="k">чашек кофе</span>
+                    <span class="leader"></span>
+                    <span class="v">∞</span>
+                </div>
+            </div>
+            <div class="terminal" data-terminal>
+                <div class="term-bar">
+                    <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="term-title">extinguished@home</span>
+                    <span class="term-shell">zsh</span>
+                </div>
+                <div class="term-body" data-term-body>
+                    <div class="term-line cmd"><span class="prompt">$ </span>cat now.txt</div>
+                    <div class="term-line out">fluent python — вторая попытка</div>
+                    <div class="term-line out">домашний сервер из старого ноута</div>
+                    <div class="term-line out">rust: медленно, больно, но нравится</div>
+                    <div class="term-line cmd"><span class="prompt">$ </span>uptime</div>
+                    <div class="term-line out">5 лет в деле · 0 непотушенных пожаров</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SKILLS -->
+    <section id="skills">
+        <div class="section-label reveal"><span class="num">02</span>навыки</div>
+        <p class="section-intro reveal">Продовый опыт, не туториальный. Стаж честный — без округления в большую сторону.</p>
+        <div class="stack stagger">
+            <div class="stack-row">
+                <span class="row-num">01</span>
+                <div class="stack-name">Python</div>
+                <div class="stack-side">
+                    <div>asyncio, typing, стандартная библиотека</div>
+                    <div class="row-tags">ruff · mypy · poetry</div>
+                </div>
+                <span class="row-tag">5 лет</span>
+            </div>
+            <div class="stack-row">
+                <span class="row-num">02</span>
+                <div class="stack-name">Django · FastAPI</div>
+                <div class="stack-side">
+                    <div>REST, GraphQL, WebSocket, миграции</div>
+                    <div class="row-tags">DRF · pydantic · alembic</div>
+                </div>
+                <span class="row-tag">5 лет</span>
+            </div>
+            <div class="stack-row">
+                <span class="row-num">03</span>
+                <div class="stack-name">PostgreSQL · Redis</div>
+                <div class="stack-side">
+                    <div>индексы, партиционирование, кэш</div>
+                    <div class="row-tags">EXPLAIN · JSONB · Pub/Sub</div>
+                </div>
+                <span class="row-tag">4 года</span>
+            </div>
+            <div class="stack-row">
+                <span class="row-num">04</span>
+                <div class="stack-name">Docker · Linux</div>
+                <div class="stack-side">
+                    <div>контейнеры, CI/CD, мониторинг</div>
+                    <div class="row-tags">compose · actions · nginx</div>
+                </div>
+                <span class="row-tag">4 года</span>
+            </div>
+            <div class="stack-row">
+                <span class="row-num">05</span>
+                <div class="stack-name">Celery · asyncio</div>
+                <div class="stack-side">
+                    <div>фоновые задачи, воркеры, очереди</div>
+                    <div class="row-tags">beat · RabbitMQ · cron</div>
+                </div>
+                <span class="row-tag">4 года</span>
+            </div>
+            <div class="stack-row">
+                <span class="row-num">06</span>
+                <div class="stack-name">Pytest · TDD</div>
+                <div class="stack-side">
+                    <div>тесты — часть кода, не наказание</div>
+                    <div class="row-tags">coverage · fixtures · CI-гейты</div>
+                </div>
+                <span class="row-tag">3 года</span>
+            </div>
+        </div>
+        <div class="stack-foot reveal">$ ротация дня: git · vim · tmux · htop · ssh</div>
+    </section>
+
+    <!-- SERVICES -->
+    <section id="services">
+        <div class="section-label reveal"><span class="num">03</span>услуги</div>
+        <p class="section-intro reveal">Четыре типа задач, с которыми ко мне приходят чаще всего. Если ваша не из списка — всё равно напишите: скорее всего, это частный случай одного из этих.</p>
+        <div class="services stagger">
+            <a href="#contact" class="service">
+                <span class="row-num">01</span>
+                <div class="service-name">Backend API</div>
+                <div class="service-side">REST, GraphQL, интеграции. Переживёт резкий рост трафика.</div>
+                <span class="service-arrow" aria-hidden="true">→</span>
+            </a>
+            <a href="#contact" class="service">
+                <span class="row-num">02</span>
+                <div class="service-name">Автоматизация</div>
+                <div class="service-side">Боты, парсеры, пайплайны. Ручная работа — только в первый раз.</div>
+                <span class="service-arrow" aria-hidden="true">→</span>
+            </a>
+            <a href="#contact" class="service">
+                <span class="row-num">03</span>
+                <div class="service-name">Данные</div>
+                <div class="service-side">ETL, агрегации, отчёты. Хаос на входе — структура на выходе.</div>
+                <span class="service-arrow" aria-hidden="true">→</span>
+            </a>
+            <a href="#contact" class="service">
+                <span class="row-num">04</span>
+                <div class="service-name">Деплой · DevOps</div>
+                <div class="service-side">Docker, CI/CD, серверы. Работает само, будит по ночам редко.</div>
+                <span class="service-arrow" aria-hidden="true">→</span>
+            </a>
+        </div>
+        <div class="process reveal">
+            <div class="process-title">как это обычно происходит</div>
+            <ol>
+                <li>
+                    <span class="p-num">01</span>
+                    <span class="p-name">Задача</span>
+                    <span class="p-desc">пишете как есть — ТЗ не нужно</span>
+                </li>
+                <li>
+                    <span class="p-num">02</span>
+                    <span class="p-name">Оценка</span>
+                    <span class="p-desc">вопросы, вилка сроков и цены</span>
+                </li>
+                <li>
+                    <span class="p-num">03</span>
+                    <span class="p-name">Работа</span>
+                    <span class="p-desc">этапами, с демо по ходу</span>
+                </li>
+            </ol>
+        </div>
+        <p class="pricing reveal">Почасово или за проект. Точную вилку — после разбора задачи, не «на глаз».</p>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact">
+        <div class="section-label reveal"><span class="num">04</span>контакт</div>
+        <div class="contact-inner reveal">
+            <h2>Есть задача?</h2>
+            <p>Расскажите, что нужно сделать — вернусь с вопросами и вилкой по срокам. Обычно отвечаю в течение дня. Если горит — сразу пишите, что горит.</p>
+            <a class="big-link" href="https://t.me/extinguishedcode" target="_blank" rel="noopener">@extinguishedcode<span class="arrow" aria-hidden="true">↗</span></a>
+            <div class="contact-note">открыт для проектов · код и резюме — по запросу</div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <span>© <span id="year">2026</span> Extinguished — built with Python and caffeine.</span>
+        <span class="clock" id="clock">msk --:--</span>
+    </footer>
+
+    <script>
+        // Флаг наличия JS — без него reveal-анимации не прячут контент
+        document.documentElement.classList.add('js');
+
+        const html = document.documentElement;
+        const toggle = document.getElementById('themeToggle');
+        const metaThemeColor = document.getElementById('metaThemeColor');
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // Безопасный доступ к localStorage (приватный режим и т.п.)
+        const store = {
+            get: () => { try { return localStorage.getItem('theme'); } catch { return null; } },
+            set: v => { try { localStorage.setItem('theme', v); } catch {} }
+        };
+
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const initialTheme = store.get() || (prefersDark ? 'dark' : 'light');
+        html.setAttribute('data-theme', initialTheme);
+
+        function applyThemeColor(theme) {
+            if (metaThemeColor) metaThemeColor.setAttribute('content', theme === 'dark' ? '#111111' : '#ffffff');
+        }
+        applyThemeColor(initialTheme);
+
+        toggle.addEventListener('click', () => {
+            const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', next);
+            store.set(next);
+            applyThemeColor(next);
+        });
+
+        // ===== Подгонка слайдов: один слайд = один экран =====
+        // Если контент секции выше вьюпорта — масштабируем её через zoom
+        // (Chrome/Edge/Safari всегда, Firefox — 126+) так, чтобы она
+        // занимала ровно экран. На экранах уже 768px не работаем —
+        // телефонам естественный скролл удобнее микроскопического текста.
+        // Ниже zoom 0.7 не опускаем — читаемость важнее.
+        const zoomSupported = window.CSS && CSS.supports && CSS.supports('zoom: 1.5');
+
+        function fitSlides() {
+            const vh = window.innerHeight;
+            const enforce = zoomSupported && window.innerWidth >= 768;
+            document.querySelectorAll('section').forEach(sec => {
+                sec.style.zoom = '';
+                sec.style.height = '';
+                sec.style.maxWidth = '';
+                if (!enforce) return;
+                const natural = sec.getBoundingClientRect().height;
+                if (natural <= vh) return;
+                const z = vh / natural;
+                if (z < 0.7) return;
+                const mw = parseFloat(getComputedStyle(sec).maxWidth);
+                sec.style.zoom = z;
+                sec.style.height = Math.round(vh / z) + 'px';
+                if (mw) sec.style.maxWidth = Math.round(mw / z) + 'px';
+            });
+        }
+        fitSlides();
+
+        let fitRaf = 0;
+        window.addEventListener('resize', () => {
+            cancelAnimationFrame(fitRaf);
+            fitRaf = requestAnimationFrame(fitSlides);
+        });
+
+        // Появление блоков при скролле
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.15 });
+
+        document.querySelectorAll('.reveal, .stagger').forEach(el => revealObserver.observe(el));
+
+        // Анимация счётчиков в фактах
+        const fmt = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
+
+        function countUp(el) {
+            const target = parseFloat(el.dataset.count);
+            const suffix = el.dataset.suffix || '';
+            if (reducedMotion || isNaN(target)) {
+                el.textContent = fmt.format(target) + suffix;
+                return;
+            }
+            const duration = 1200;
+            const start = performance.now();
+            (function tick(now) {
+                const p = Math.min((now - start) / duration, 1);
+                const eased = 1 - Math.pow(1 - p, 3);
+                el.textContent = fmt.format(Math.round(target * eased)) + suffix;
+                if (p < 1) requestAnimationFrame(tick);
+            })(start);
+        }
+
+        const facts = document.querySelector('.facts');
+        if (facts) {
+            const statsObserver = new IntersectionObserver((entries, obs) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        facts.querySelectorAll('.v[data-count]').forEach(countUp);
+                        obs.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.3 });
+            statsObserver.observe(facts);
+        }
+
+        // Терминал: команды печатаются посимвольно, вывод появляется строкой.
+        // Статичная разметка в HTML остаётся фолбэком (без JS / при reduced motion).
+        const term = document.querySelector('[data-terminal]');
+        if (term && !reducedMotion && 'IntersectionObserver' in window) {
+            const termBody = term.querySelector('[data-term-body]');
+            const script = [...termBody.querySelectorAll('.term-line')].map(line => ({
+                cmd: line.classList.contains('cmd'),
+                text: line.textContent.replace(/^\$\s*/, '').trim()
+            })).filter(l => l.text);
+
+            const sleep = ms => new Promise(r => setTimeout(r, ms));
+            const cursor = document.createElement('span');
+            cursor.className = 'term-cursor';
+
+            async function play() {
+                termBody.textContent = '';
+                for (const line of script) {
+                    if (line.cmd) {
+                        const row = document.createElement('div');
+                        row.className = 'term-line cmd';
+                        const prompt = document.createElement('span');
+                        prompt.className = 'prompt';
+                        prompt.textContent = '$ ';
+                        row.appendChild(prompt);
+                        row.appendChild(cursor);
+                        termBody.appendChild(row);
+                        for (const ch of line.text) {
+                            cursor.insertAdjacentText('beforebegin', ch);
+                            await sleep(18 + Math.random() * 46);
+                        }
+                        await sleep(340);
+                    } else {
+                        const row = document.createElement('div');
+                        row.className = 'term-line out';
+                        row.textContent = line.text;
+                        termBody.appendChild(row);
+                        await sleep(90);
+                    }
+                }
+                // пустой промпт с мигающим курсором — терминал «жив»
+                const idle = document.createElement('div');
+                idle.className = 'term-line cmd';
+                const prompt = document.createElement('span');
+                prompt.className = 'prompt';
+                prompt.textContent = '$ ';
+                idle.appendChild(prompt);
+                idle.appendChild(cursor);
+                termBody.appendChild(idle);
+            }
+
+            const termObserver = new IntersectionObserver((entries, obs) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        play();
+                        obs.disconnect();
+                    }
+                });
+            }, { threshold: 0.4 });
+            termObserver.observe(term);
+        }
+
+        // Живые часы в футере (московское время)
+        const clockEl = document.getElementById('clock');
+        if (clockEl) {
+            const fmtTime = new Intl.DateTimeFormat('ru-RU', {
+                hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Moscow'
+            });
+            const tickClock = () => { clockEl.textContent = 'msk ' + fmtTime.format(new Date()); };
+            tickClock();
+            setInterval(tickClock, 10000);
+        }
+
+        // Подсветка активного пункта меню
+        const navLinks = document.querySelectorAll('.nav-links a');
+        const sectionObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    navLinks.forEach(link => {
+                        link.classList.toggle('active', link.hash === '#' + entry.target.id);
+                    });
+                }
+            });
+        }, { rootMargin: '-45% 0px -45% 0px' });
+
+        document.querySelectorAll('section[id]').forEach(s => sectionObserver.observe(s));
+
+        // Актуальный год в футере
+        const yearEl = document.getElementById('year');
+        if (yearEl) yearEl.textContent = new Date().getFullYear();
+    </script>
+
+</body>
+</html>
